@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>โปรแกรมคำนวณ BMI</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Kanit', sans-serif, system-ui;
+        }
+        body {
+            background-color: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            position: relative;
+        }
+
+        /* โซนโลโก้และชื่อแผนการเรียนมุมซ้ายบน */
+        .header-left-container {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            z-index: 10;
+        }
+        .header-left-container img {
+            width: 80px;
+            height: auto;
+            border-radius: 8px;
+        }
+        .header-left-container .program-name {
+            margin-top: 6px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #2d3748;
+            text-align: center;
+            max-width: 140px;
+            line-height: 1.3;
+        }
+
+        /* โซนโลโก้และชื่อโรงเรียนมุมขวาบน */
+        .header-logo-container {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            z-index: 10;
+        }
+        .header-logo-container img {
+            width: 80px;
+            height: auto;
+        }
+        .header-logo-container .school-name {
+            margin-top: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #2d3748;
+            text-align: center;
+        }
+
+        .card {
+            background: #ffffff;
+            padding: 2.5rem;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+            width: 100%;
+            max-width: 420px;
+            margin: 20px;
+        }
+        h2 {
+            text-align: center;
+            color: #1a1a1a;
+            margin-top: 0;
+            margin-bottom: 1.5rem;
+        }
+        .input-group {
+            margin-bottom: 1.2rem;
+        }
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #4a5568;
+            font-weight: 500;
+        }
+        input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1.5px solid #cbd5e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        input:focus {
+            border-color: #3182ce;
+        }
+        button {
+            width: 100%;
+            padding: 0.85rem;
+            background-color: #3182ce;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            margin-top: 0.5rem;
+        }
+        button:hover {
+            background-color: #2b6cb0;
+        }
+        .result {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            border-radius: 8px;
+            background-color: #f7fafc;
+            border: 1px solid #e2e8f0;
+            display: none;
+            text-align: center;
+        }
+        .bmi-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #2b6cb0;
+            margin: 0.5rem 0;
+        }
+        .bmi-status {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #2d3748;
+        }
+        .error {
+            color: #e53e3e;
+            font-size: 0.875rem;
+            margin-top: 0.25rem;
+            display: none;
+        }
+
+        /* ปรับขนาดโลโก้และข้อความบนหน้าจอมือถือ */
+        @media (max-width: 480px) {
+            .header-left-container {
+                top: 10px;
+                left: 10px;
+            }
+            .header-left-container img {
+                width: 55px;
+            }
+            .header-left-container .program-name {
+                font-size: 0.7rem;
+                max-width: 100px;
+            }
+
+            .header-logo-container {
+                top: 10px;
+                right: 10px;
+            }
+            .header-logo-container img {
+                width: 55px;
+            }
+            .header-logo-container .school-name {
+                font-size: 0.75rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ภาพมุมซ้ายบน พร้อมชื่อแผนการเรียนใต้ภาพ -->
+<div class="header-left-container">
+    <img src="https://scontent.fbkk22-3.fna.fbcdn.net/v/t39.30808-6/480282312_122096860418779293_5098255422771143193_n.jpg?stp=dst-jpg_tt6&cstp=mx2048x2048&ctp=s2048x2048&_nc_cat=104&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=6ee11a&_nc_eui2=AeEP2_8Bw5RQFiNq_RX0XYS2_4a8u0XK6qT_hry7RcrqpDqp-Rkr3OWjtaNxPdGUdLrq9x7pwh2d4lHdqSWnmsk0&_nc_ohc=Yrpz1dfeBUgQ7kNvwEgXkRj&_nc_oc=AdpcE4aFjlLaoauHXZtmmn9WkX9P9lZIuwecH5K3bLCSW5wi_IpZ5GvVIevwp3uUTWB5KL6K__8_hJUYA5uh8y5k&_nc_zt=23&_nc_ht=scontent.fbkk22-3.fna&_nc_gid=w38WPDnmjoN5HCCGPIJ4tA&_nc_ss=7b2a8&oh=00_AQG_iOCFPqbSazg43FC6x8F_2Gvq5oJpmxuC6QMpYdmUkg&oe=6A932CE6" alt="แผนการเรียน นิติศาสตร์-รัฐศาสตร์">
+    <div class="program-name">แผนการเรียน นิติศาสตร์-รัฐศาสตร์ โรงเรียนวชิรธรรมสาธิต</div>
+</div>
+
+<!-- โลโก้พร้อมชื่อโรงเรียนมุมขวาบน -->
+<div class="header-logo-container">
+    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/04/Wtschool.png/960px-Wtschool.png?utm_source=th.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail" alt="ตราสัญลักษณ์โรงเรียนวชิรธรรมสาธิต">
+    <div class="school-name">โรงเรียนวชิรธรรมสาธิต</div>
+</div>
+
+<div class="card">
+    <h2>คำนวณดัชนีมวลกาย (BMI)</h2>
+    
+    <div class="input-group">
+        <label for="weight">น้ำหนัก (กิโลกรัม)</label>
+        <input type="number" id="weight" placeholder="เช่น 65" step="0.1" min="1">
+    </div>
+
+    <div class="input-group">
+        <label for="height">ส่วนสูง (เซนติเมตร)</label>
+        <input type="number" id="height" placeholder="เช่น 170" step="0.1" min="1">
+    </div>
+
+    <button onclick="calculateBMI()">คำนวณ BMI</button>
+    <div id="error-msg" class="error">กรุณากรอกข้อมูลตัวเลขที่ถูกต้อง</div>
+
+    <div id="result-box" class="result">
+        <div>ค่า BMI ของคุณคือ</div>
+        <div id="bmi-score" class="bmi-value">0.00</div>
+        <div id="bmi-text" class="bmi-status">-</div>
+    </div>
+</div>
+
+<script>
+function calculateBMI() {
+    const weight = parseFloat(document.getElementById('weight').value);
+    const height = parseFloat(document.getElementById('height').value);
+    const errorMsg = document.getElementById('error-msg');
+    const resultBox = document.getElementById('result-box');
+
+    if (isNaN(weight) || isNaN(height) || weight <= 0 || height <= 0) {
+        errorMsg.style.display = 'block';
+        resultBox.style.display = 'none';
+        return;
+    }
+
+    errorMsg.style.display = 'none';
+
+    const heightInMeters = height / 100;
+    const bmi = weight / (heightInMeters * heightInMeters);
+
+    let status = '';
+    if (bmi < 18.5) {
+        status = 'น้ำหนักน้อย / ผอม';
+    } else if (bmi < 23.0) {
+        status = 'น้ำหนักปกติ (สุขภาพดี)';
+    } else if (bmi < 25.0) {
+        status = 'น้ำหนักเกิน (ท้วม)';
+    } else if (bmi < 30.0) {
+        status = 'อ้วนระดับ 1';
+    } else {
+        status = 'อ้วนระดับ 2 (อ้วนมาก)';
+    }
+
+    document.getElementById('bmi-score').innerText = bmi.toFixed(2);
+    document.getElementById('bmi-text').innerText = status;
+    resultBox.style.display = 'block';
+}
+</script>
+
+</body>
+</html>
